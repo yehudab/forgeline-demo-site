@@ -89,6 +89,7 @@ Security fixes keep coming after launch, so set up who watches for them and who 
   - **CodeQL analysis → Set up → Default**: scans the site's own code on every push and pull request.
   - **Private vulnerability reporting**: lets people report a security hole to me privately.
   - **Malware alerts**: warns if a dependency turns out to be malicious.
+- **Protect the main branch** once the site is live: Settings → Rules → Rulesets → New branch ruleset, target the default branch, Active, no bypass list. Turn on Restrict deletions, Block force pushes, Require a pull request before merging (0 approvals if I work alone, since GitHub doesn't let me approve my own pull requests) and Require status checks to pass (the CI check). From then on every change, yours, mine and Dependabot's, reaches production through a pull request that passed the check, and a leaked token or a mistaken command can't rewrite or delete `main`. Commit your changes to a branch and tell me to push it and merge the pull request. Rulesets are free on public repos; on a private repo they need a paid GitHub plan, so tell me if mine doesn't have one.
 - **Who deploys:** Dependabot opens a pull request; the check runs and Vercel posts a preview link; I review and merge, and Vercel deploys. Don't turn on automatic merging unless I ask.
 - **Zero-days:** a hole with no fix yet can't be patched by anyone. What limits the damage is a small attack surface: few dependencies, a static build, a limited database user and rate limits. When a fix ships, Dependabot opens the pull request.
 
