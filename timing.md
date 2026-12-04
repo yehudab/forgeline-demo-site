@@ -38,3 +38,27 @@ Start: 2026-12-04 15:47:09 IST
 - API working locally (embedded Postgres; race test 201/409, validation, honeypot, DST check) ~15:49 — waiting on user: 0 min
 - UI done locally (desktop + mobile, booking + "slot taken" path) 15:51:38 — waiting on user: 0 min (Neon terms accepted by user in parallel)
 - DB ready (Neon Free, Frankfurt, connected to project; DATABASE_URL in env) 15:53:19 — waiting on user: 0 min
+- Migration applied in Neon SQL editor 15:54 — waiting on user: ~0.7 min (15:53:19–15:54:03, push + "Open in Neon" click)
+- Deployed to production (first deploy; live /api/slots reading Neon) 15:54:56 — waiting on user: 0 min
+- Live-tested on https://demo.yehudab.com 15:56:56 — waiting on user: 0 min
+  - API race: 2 simultaneous POSTs → 1×201, 1×409; 5 simultaneous → 1×201, 4×409
+  - Desktop browser: booked Sun 10:00 via UI, slot gone after reload, second visitor's stale attempt at the same slot rejected with "just booked" message and refreshed list
+  - Mobile (375px): "Book a demo" in the mobile menu, booked Mon 11:00, confirmation in local time
+  - Server validation live: weekend slot rejected, honeypot rejected, over-long name and bad email rejected
+- Test bookings deleted (4 rows, by id) and slots confirmed free again 15:57:24 — waiting on user: 0 min
+- Regression check on live page (title, description, canonical, OG, GA tag, robots.txt, sitemap.xml) 15:57:35 — all present
+
+### Booking feature totals
+
+- Finished: 15:58 IST (before the final push that publishes this log)
+- Total time: ~11 min (15:47:09 → ~15:58)
+- Total time waiting on user (blocked): ~0.7 min. The Neon terms acceptance happened in parallel while I kept building, so it isn't counted as blocked; the final push isn't counted either.
+- Bookings are viewable in the Neon console: Vercel → forgeline-demo-site → Storage → forgeline-bookings → Open in Neon → Tables → bookings (or SQL Editor: `SELECT * FROM bookings ORDER BY slot_start;`).
+
+### Booking feature — incomplete / notes
+
+- No emails are sent (as specified); the confirmation says "Booked for <email>" and nothing more.
+- Visitor time zone comes from the browser; tested only from an Israel-time browser. Slot maths was checked across both Israel DST switches.
+- No rate limiting on /api/book beyond the honeypot and validation.
+- `git push` is still blocked for the agent by auto mode, so every deploy needs a manual push.
+- Local testing used an embedded Postgres (PGlite) because Docker wasn't running.

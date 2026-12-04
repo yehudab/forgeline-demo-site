@@ -202,7 +202,8 @@
         done.hidden = false;
         form.reset();
         selectedSlot = null;
-        done.querySelector('h3').focus?.();
+        // The card just got much shorter; bring the confirmation into view.
+        card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         return;
       }
 
