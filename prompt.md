@@ -54,7 +54,12 @@ Check the deployed site, not just the code, and give me a short report: each ite
 Security fixes keep coming after launch, so set up who watches for them and who ships them:
 
 - **Platform (Vercel's servers and Node.js runtime, the managed database):** patched by the providers. Nothing to set up, but use a Node.js version that is still supported, and tell me when Vercel announces the end of support for it.
-- **The site's own dependencies:** add a Dependabot config to the repo (weekly version updates, security updates as soon as they're published) and a GitHub Actions check that runs the build and `npm audit` on every pull request. Then tell me which repo settings to turn on (Dependabot alerts, Dependabot security updates, secret scanning, push protection). Those are my clicks.
+- **The site's own dependencies:** add a Dependabot config to the repo (weekly version updates, security updates as soon as they're published) and a GitHub Actions check that runs the build and `npm audit` on every pull request. Then tell me which repo settings to turn on, under Settings → Advanced Security. Those are my clicks. Most are free only for public repos: for a private repo, tell me which ones need a paid plan, and don't make the repo public to get them.
+  - **Dependabot alerts** and **Dependabot security updates**.
+  - **Secret Protection** (GitHub's secret scanning) and its **Push protection**.
+  - **CodeQL analysis → Set up → Default**: scans the site's own code on every push and pull request.
+  - **Private vulnerability reporting**: lets people report a security hole to me privately.
+  - **Malware alerts**: warns if a dependency turns out to be malicious.
 - **Who deploys:** Dependabot opens a pull request; the check runs and Vercel posts a preview link; I review and merge, and Vercel deploys. Don't turn on automatic merging unless I ask.
 - **Zero-days:** a hole with no fix yet can't be patched by anyone. What limits the damage is a small attack surface: few dependencies, a static build, a limited database user and rate limits. When a fix ships, Dependabot opens the pull request.
 
