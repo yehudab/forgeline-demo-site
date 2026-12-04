@@ -14,8 +14,9 @@ Rules:
 
 Steps:
 
+0. Inspect the source site first: its pages, forms, scripts, integrations and any backend it talks to. Then ask me whether the new GitHub repo should be public or private, with your recommendation based on what you found (see "Public or private repo?" below). Start step 1 while I decide, but don't create the repo before I answer.
 1. Build the copy in this folder and commit it to git.
-2. Create a new GitHub repo for it in my account and push.
+2. Create a new GitHub repo for it in my account, public or private as I chose in step 0, and push.
 3. Deploy it to Vercel, connected to that GitHub repo so every push redeploys.
 4. Add Google Analytics (GA4): create a property and data stream for the new site and install the tag.
 5. Add the site to Google Search Console, verify ownership, and submit the sitemap.
@@ -23,6 +24,34 @@ Steps:
 7. Run the security check below against the live site, fix what it finds, and set up the update monitoring in "Keeping it secure after launch". Don't call the migration done before this step passes.
 
 Whenever a step needs me to sign in, approve access or click something in a dashboard, stop and tell me exactly what to do, then continue when I say "done". Don't wait on anything you can do yourself.
+
+## Public or private repo?
+
+Decide before the first push. Making a repo private later doesn't take back what was public: anyone could already have cloned or forked it, and secret scrapers read new public commits within minutes. Making a private repo public later publishes its whole history.
+
+Present both options with what you found on the source site, and say which one you recommend and why.
+
+**Public** fits a brochure site: static pages, a contact form that goes to a third-party service, no backend code of its own. Everything in the repo is already visible to any visitor through "view source".
+
+- GitHub's security features are free on public repos: Secret Protection, push protection, CodeQL, private vulnerability reporting. GitHub Actions minutes are unlimited.
+- Everything committed is public forever, history included. A secret committed by mistake must be rotated at once, not just deleted.
+- Commit author names and emails are public. Use a GitHub `noreply` address if I don't want mine shown.
+- Check that the images, fonts and copy may be republished as source. Some licenses allow use on a website but not redistribution.
+
+**Private** fits when the repo holds more than what visitors already see:
+
+- Backend code with business logic: pricing, eligibility, quotes, anything a competitor could copy or a visitor could game.
+- Integrations with proprietary or internal backends (CRM, ERP, booking or payment systems, internal APIs). The code reveals their endpoints, data shapes and how the site authenticates to them.
+- Personal or customer data handling: database schemas, validation and rate-limit rules, admin tools. Showing these makes abuse easier to plan.
+- Client work under an NDA, unreleased content, or assets licensed only for use on the site.
+
+Costs of private, which you should spell out for my account:
+
+- On a free GitHub plan, Secret Protection and CodeQL aren't available for private repos. Dependabot alerts and security updates still are. Make up for it in the CI check: run a secret scanner over the history and `npm audit` on every pull request.
+- GitHub Actions minutes are limited on the free plan (2,000 a month for private repos), which is plenty for a small site.
+- Vercel's free Hobby plan deploys from a private repo in my personal account, but not from a private repo owned by a GitHub organization. That needs Vercel Pro.
+
+Either way, secrets go in Vercel env vars only, and the deployed site serves only the build folder. A private repo hides the code, not a mistake in what the site serves.
 
 ## Third-party integrations
 

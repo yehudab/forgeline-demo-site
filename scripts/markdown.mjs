@@ -28,7 +28,7 @@ export const render = (md) => {
   let list = null, para = [], fence = null;
   const flushPara = () => { if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
   // A list item is { text, sub }; `sub` is an optional one-level nested list.
-  const listHtml = (l) => `<${l.tag}>${l.items.map((i) => `<li>${inline(i.text)}${i.sub ? listHtml(i.sub) : ''}</li>`).join('')}</${l.tag}>`;
+  const listHtml = (l) => `<${l.tag}${l.start != null && l.start !== 1 ? ` start="${l.start}"` : ''}>${l.items.map((i) => `<li>${inline(i.text)}${i.sub ? listHtml(i.sub) : ''}</li>`).join('')}</${l.tag}>`;
   const flushList = () => { if (list) { out.push(listHtml(list)); list = null; } };
 
   for (const line of md.replace(/\r\n?/g, '\n').split('\n')) {
@@ -55,10 +55,10 @@ export const render = (md) => {
       const parent = list?.items[list.items.length - 1];
       if (/^\s{2,}/.test(line) && parent) {
         // Indented item under an open list: nest it in the previous item.
-        if (!parent.sub || parent.sub.tag !== tag) parent.sub = { tag, items: [] };
+        if (!parent.sub || parent.sub.tag !== tag) parent.sub = { tag, items: [], start: tag === 'ol' ? parseInt(m[1], 10) : null };
         parent.sub.items.push({ text: m[2] });
       } else {
-        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
+        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [], start: tag === 'ol' ? parseInt(m[1], 10) : null }; }
         list.items.push({ text: m[2] });
       }
     } else if (/^\s+\S/.test(line) && list) {
