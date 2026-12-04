@@ -24,7 +24,8 @@ Start: 2026-12-04 13:27:56 IST
 ## Incomplete / notes
 
 - Search Console: sitemap submitted, but Google hasn't crawled or indexed the page yet; that usually takes days.
-- GA4: a hit to G-3E5HT2TPSZ was confirmed from the live domain. Reports can take up to 24–48h to show data. The property's time zone was left at US/Los Angeles (fix in GA Admin → Property details).
+- GA4: reports can take up to 24–48h to show data.
+- GA4 fix (after the timed run): the property was first created by mistake inside an unrelated existing Analytics account. It was replaced by a dedicated "Forgeline Demo" account with a new property (Israel time zone) and tag GTM-TTHCHSKB → G-ZVKXDCW6DJ. The old property (G-3E5HT2TPSZ) was moved to the trash.
 - DNS is hosted at Cloudflare, not Hover (Hover is only the registrar), so the records were set in Cloudflare. No existing record was changed: demo previously matched only the *.yehudab.com wildcard.
 - demo.yehudab.com has both a CNAME and a TXT record at the same name. Cloudflare serves both, but that's non-standard DNS. If verification ever drops, move the TXT to the apex or verify with an HTML tag instead.
 - No og:image: the source site has no suitable image to use.
