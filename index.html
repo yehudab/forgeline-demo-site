@@ -43,6 +43,7 @@
         <a href="#home" class="active">Home</a>
         <a href="#team">The Team</a>
         <a href="#testimonials">Testimonials</a>
+        <a href="#book">Book a demo</a>
         <a href="#contact" class="nav-cta">Contact Us</a>
       </nav>
     </div>
@@ -229,6 +230,82 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
       </div>
     </section>
 
+    <!-- BOOK A DEMO -->
+    <section id="book" class="book">
+      <div class="container book-inner">
+        <div class="book-copy">
+          <p class="eyebrow">Book a demo</p>
+          <h2>Pick a time that suits you.</h2>
+          <p>Grab a free 30-minute call with the team. We'll walk through how we work, look at what you're building, and tell you honestly whether we're a good fit.</p>
+          <ul class="book-points">
+            <li>30 minutes, video call</li>
+            <li>Sunday to Thursday, 10:00–16:00 Israel time</li>
+            <li>No preparation needed</li>
+          </ul>
+        </div>
+
+        <div class="booking-card" aria-live="polite">
+          <div class="booking-step" data-step="pick">
+            <div class="booking-label">
+              <span class="booking-num">1</span>
+              <span>Choose a day</span>
+            </div>
+            <div class="day-list" role="listbox" aria-label="Available days"></div>
+
+            <div class="booking-label">
+              <span class="booking-num">2</span>
+              <span>Choose a time</span>
+              <span class="tz-label"></span>
+            </div>
+            <div class="slot-grid" role="listbox" aria-label="Available times">
+              <p class="booking-hint">Loading available times…</p>
+            </div>
+
+            <p class="booking-alert" role="alert" hidden></p>
+
+            <form class="booking-form" novalidate hidden>
+              <div class="booking-label">
+                <span class="booking-num">3</span>
+                <span>Your details</span>
+              </div>
+              <p class="booking-selected"></p>
+              <div class="field">
+                <label for="b-name">Name</label>
+                <input id="b-name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Jane Doe" required>
+              </div>
+              <div class="field">
+                <label for="b-email">Email</label>
+                <input id="b-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="jane@company.com" required>
+              </div>
+              <div class="field">
+                <label for="b-company">Company <span class="optional">(optional)</span></label>
+                <input id="b-company" name="company" type="text" autocomplete="organization" maxlength="100" placeholder="Acme Inc.">
+              </div>
+              <div class="field">
+                <label for="b-note">Note <span class="optional">(optional)</span></label>
+                <textarea id="b-note" name="note" rows="3" maxlength="1000" placeholder="Anything we should know before the call?"></textarea>
+              </div>
+              <div class="hp-field" aria-hidden="true">
+                <label for="b-website">Website</label>
+                <input id="b-website" name="website" type="text" tabindex="-1" autocomplete="off">
+              </div>
+              <button type="submit" class="btn btn-primary">Confirm booking</button>
+            </form>
+          </div>
+
+          <div class="booking-done" hidden>
+            <div class="booking-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>You're booked.</h3>
+            <p class="booking-done-when"></p>
+            <p class="booking-done-note">Booked for <strong class="booking-done-email"></strong>.</p>
+            <button type="button" class="btn btn-ghost booking-again">Book another time</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- CONTACT -->
     <section id="contact" class="contact">
       <div class="container contact-inner">
@@ -286,5 +363,6 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
   </div>
 
   <script src="script.js"></script>
+  <script src="booking.js"></script>
 </body>
 </html>

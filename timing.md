@@ -29,3 +29,12 @@ Start: 2026-12-04 13:27:56 IST
 - DNS is hosted at Cloudflare, not Hover (Hover is only the registrar), so the records were set in Cloudflare. No existing record was changed: demo previously matched only the *.yehudab.com wildcard.
 - demo.yehudab.com has both a CNAME and a TXT record at the same name. Cloudflare serves both, but that's non-standard DNS. If verification ever drops, move the TXT to the apex or verify with an HTML tag instead.
 - No og:image: the source site has no suitable image to use.
+
+## Booking feature
+
+Start: 2026-12-04 15:47:09 IST
+
+- Plan written and user actions requested (Neon integration) 15:47 — waiting on user: 0 min
+- API working locally (embedded Postgres; race test 201/409, validation, honeypot, DST check) ~15:49 — waiting on user: 0 min
+- UI done locally (desktop + mobile, booking + "slot taken" path) 15:51:38 — waiting on user: 0 min (Neon terms accepted by user in parallel)
+- DB ready (Neon Free, Frankfurt, connected to project; DATABASE_URL in env) 15:53:19 — waiting on user: 0 min
