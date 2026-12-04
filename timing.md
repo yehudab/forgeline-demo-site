@@ -30,7 +30,7 @@ Start: 2026-12-04 13:27:56 IST
 - demo.yehudab.com has both a CNAME and a TXT record at the same name. Cloudflare serves both, but that's non-standard DNS. If verification ever drops, move the TXT to the apex or verify with an HTML tag instead.
 - No og:image: the source site has no suitable image to use.
 
-## Booking feature
+## Booking feature {#booking}
 
 Start: 2026-12-04 15:47:09 IST
 
