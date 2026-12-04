@@ -9,6 +9,7 @@ Rules:
 - Rebuild the site only from what the live URL serves: its rendered pages and the HTML, CSS, JS and images it loads. Do NOT clone, fork or read the GitHub repo behind it (`<SOURCE_REPO>`) or any other copy of its source.
 - Make a pixel-faithful copy of the design and behavior: layout, fonts, colors, spacing, all text, images, header anchor links, interactive components (e.g. carousels, forms, sticky footers), copyright line. Check it in a browser at desktop and mobile widths against the original and fix differences.
 - Make it Google-indexable: a proper `<title>` and meta description, Open Graph tags, a canonical URL, `robots.txt` and `sitemap.xml`.
+- Serve only what visitors need. Build the site into an output folder from an explicit list of public files, and deploy that folder, never the repo root. Migrations, scripts, config and source files must not be reachable by URL.
 - Keep every third-party integration working on the new site (e.g. Wix Bookings, forms, chat, newsletter sign-up, payments, embedded maps or video). See "Third-party integrations" below.
 
 Steps:
@@ -19,6 +20,7 @@ Steps:
 4. Add Google Analytics (GA4): create a property and data stream for the new site and install the tag.
 5. Add the site to Google Search Console, verify ownership, and submit the sitemap.
 6. Connect my domain `<DOMAIN>` (registrar: `<REGISTRAR>`): add it in Vercel and set the DNS records at the registrar.
+7. Run the security check below against the live site, fix what it finds, and set up the update monitoring in "Keeping it secure after launch". Don't call the migration done before this step passes.
 
 Whenever a step needs me to sign in, approve access or click something in a dashboard, stop and tell me exactly what to do, then continue when I say "done". Don't wait on anything you can do yourself.
 
@@ -35,6 +37,26 @@ Many features of the source site are run by another service, not by the page its
 4. Keep the rebuilt or re-embedded parts pixel-faithful too, as far as the service allows. Test each one end-to-end on the deployed site (submit a test booking or form), then delete the test data.
 5. Keep secrets (API keys, database URLs) in Vercel env vars only, never in the repo.
 6. Don't turn off anything on the source site. I'll switch the old integrations off myself once the new site is live.
+
+## Security check (step 7)
+
+Check the deployed site, not just the code, and give me a short report: each item passed, fixed, or accepted by me with a reason.
+
+1. **Public files.** Request the paths that must not be served and expect 404: `/.git/config`, `/.env`, `/package.json`, `/vercel.json`, every migration, script and source file in the repo, and any page template. Then list what the output folder contains and confirm each file is meant to be public.
+2. **Secrets.** Scan the whole git history, not only the latest commit, for keys, tokens, passwords and connection strings. Secrets live only in Vercel env vars. If one ever reached a commit, tell me, and I'll rotate it: removing it from history isn't enough.
+3. **Dependencies.** `npm audit --omit=dev` reports no high or critical issues. Keep dependencies to what the site needs.
+4. **Security headers** on every page: a Content-Security-Policy that allows only the scripts, styles, fonts, images and connections the site uses (including GA4 and any integrations), plus `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, frame protection (`frame-ancestors`) and HSTS. Confirm in a browser that nothing on the site breaks and the console shows no CSP errors.
+5. **APIs and forms** (if the site has any): server-side validation of every field, a spam trap, rate limiting so one visitor can't flood the form or book every slot, error responses that don't reveal internals, and a database user that can do only what the app needs (e.g. read and add bookings, not drop tables or create users). Create that user's password in a way I control, and keep the full-access database user for migrations only.
+6. **Third-party scripts.** List every outside domain the pages load code from, and keep it to what the integrations need.
+
+## Keeping it secure after launch
+
+Security fixes keep coming after launch, so set up who watches for them and who ships them:
+
+- **Platform (Vercel's servers and Node.js runtime, the managed database):** patched by the providers. Nothing to set up, but use a Node.js version that is still supported, and tell me when Vercel announces the end of support for it.
+- **The site's own dependencies:** add a Dependabot config to the repo (weekly version updates, security updates as soon as they're published) and a GitHub Actions check that runs the build and `npm audit` on every pull request. Then tell me which repo settings to turn on (Dependabot alerts, Dependabot security updates, secret scanning, push protection). Those are my clicks.
+- **Who deploys:** Dependabot opens a pull request; the check runs and Vercel posts a preview link; I review and merge, and Vercel deploys. Don't turn on automatic merging unless I ask.
+- **Zero-days:** a hole with no fix yet can't be patched by anyone. What limits the damage is a small attack surface: few dependencies, a static build, a limited database user and rate limits. When a fix ships, Dependabot opens the pull request.
 
 ## What if I don't have a GitHub, Vercel or GA4 account?
 

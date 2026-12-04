@@ -1,0 +1,14 @@
+# Dependabot opens pull requests for outdated dependencies. Security updates
+# (for dependencies with a published advisory) arrive as soon as a fix ships,
+# once "Dependabot security updates" is on in the repo settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
