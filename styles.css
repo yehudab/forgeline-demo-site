@@ -393,6 +393,9 @@ section { padding: 96px 0; }
 }
 .legal p { margin: 0; }
 .legal .disclaimer { margin-top: 4px; font-style: italic; }
+.legal .meta-links { margin-top: 8px; font-size: 0.8rem; }
+.legal .meta-links a { color: #b9bdcc; text-decoration: underline; text-underline-offset: 2px; }
+.legal .meta-links a:hover { color: #fff; }
 
 a:focus-visible, button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
