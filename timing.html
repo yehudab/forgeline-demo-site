@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migration timing — Forgeline demo</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink: #15161a; --muted: #5b5f6b; --line: #e7e5e1; --accent: #ef6a3c; --bg: #fbfaf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 Inter, system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+    .back { display: inline-block; margin-bottom: 24px; color: var(--muted); text-decoration: none; font-size: 14px; }
+    .back:hover { color: var(--accent); }
+    h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; line-height: 1.2; }
+    h1 { font-size: 40px; margin: 0 0 16px; }
+    h2 { font-size: 24px; margin: 40px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+    h3 { font-size: 19px; margin: 28px 0 8px; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    a { color: var(--accent); word-break: break-word; }
+    code { font: 0.9em "SFMono-Regular", Menlo, Consolas, monospace; background: #f0eeea; padding: 1px 5px; border-radius: 4px; }
+    pre { background: #15161a; color: #f3f1ec; padding: 16px; border-radius: 10px; overflow-x: auto; }
+    pre code { background: none; padding: 0; color: inherit; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+    .error { color: #b42318; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Back to site</a>
+    <article id="content"><p>Loading…</p></article>
+  </main>
+
+  <script>
+    (() => {
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      // Inline markdown: code, bold, italics, links, bare URLs.
+      const inline = (raw) => {
+        const codes = [];
+        let s = esc(raw).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+        s = s
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
+          .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2">$2</a>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+        return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+      };
+
+      // Block markdown: headings, lists, fenced code, rules, paragraphs.
+      const render = (md) => {
+        const out = [];
+        let list = null, para = [], fence = null;
+        const flushPara = () => { if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
+        const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`); list = null; } };
+
+        for (const line of md.replace(/\r\n?/g, '\n').split('\n')) {
+          if (fence) {
+            if (/^```/.test(line)) { out.push(`<pre><code>${esc(fence.join('\n'))}</code></pre>`); fence = null; }
+            else fence.push(line);
+            continue;
+          }
+          if (/^```/.test(line)) { flushPara(); flushList(); fence = []; continue; }
+
+          let m;
+          if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+            flushPara(); flushList();
+            out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);
+          } else if (/^\s*(?:(?:-\s*){3,}|(?:\*\s*){3,}|(?:_\s*){3,})$/.test(line)) {
+            flushPara(); flushList(); out.push('<hr>');
+          } else if ((m = line.match(/^\s*([-*+]|\d+\.)\s+(.*)$/))) {
+            flushPara();
+            const tag = /\d/.test(m[1]) ? 'ol' : 'ul';
+            if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
+            list.items.push(m[2]);
+          } else if (/^\s+\S/.test(line) && list) {
+            list.items[list.items.length - 1] += ' ' + line.trim();
+          } else if (!line.trim()) {
+            flushPara(); flushList();
+          } else {
+            flushList(); para.push(line.trim());
+          }
+        }
+        if (fence) out.push(`<pre><code>${esc(fence.join('\n'))}</code></pre>`);
+        flushPara(); flushList();
+        return out.join('\n');
+      };
+
+      const el = document.getElementById('content');
+      fetch('timing.md', { cache: 'no-cache' })
+        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+        .then((md) => {
+          el.innerHTML = render(md);
+          const h1 = el.querySelector('h1');
+          if (h1) document.title = `${h1.textContent} — Forgeline demo`;
+        })
+        .catch((e) => { el.innerHTML = `<p class="error">Couldn't load timing.md (${esc(e.message)}).</p>`; });
+    })();
+  </script>
+</body>
+</html>
