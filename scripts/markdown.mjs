@@ -1,5 +1,5 @@
 // Small Markdown renderer used at build time (scripts/build.mjs).
-// Supports headings (with optional `{#id}`), lists (one nesting level), fenced code, rules,
+// Supports headings (with optional `{#id}`), lists (one nesting level), tables, fenced code, rules,
 // paragraphs, inline code, bold, italics, links and bare URLs.
 export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -8,7 +8,7 @@ const inline = (raw) => {
   const codes = [];
   let s = esc(raw).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
   s = s
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*|#[A-Za-z][\w-]*)\)/g, '<a href="$2">$1</a>')
     .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2">$2</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
@@ -31,13 +31,33 @@ export const render = (md) => {
   const listHtml = (l) => `<${l.tag}${l.start != null && l.start !== 1 ? ` start="${l.start}"` : ''}>${l.items.map((i) => `<li>${inline(i.text)}${i.sub ? listHtml(i.sub) : ''}</li>`).join('')}</${l.tag}>`;
   const flushList = () => { if (list) { out.push(listHtml(list)); list = null; } };
 
+  // Tables: a header row, a separator row (`---`, `:---:`, `---:` for
+  // alignment) and body rows, each starting with `|`. Alignment becomes a
+  // class, since the CSP doesn't allow inline styles.
+  let table = [];
+  const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table; table = [];
+    if (rows.length < 2 || !/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(rows[1])) {
+      para.push(...rows.map((r) => r.trim())); flushPara(); return;
+    }
+    const align = cells(rows[1]).map((c) => (c.endsWith(':') ? (c.startsWith(':') ? 'center' : 'right') : ''));
+    const cell = (tag, text, i) => `<${tag}${align[i] ? ` class="align-${align[i]}"` : ''}>${inline(text)}</${tag}>`;
+    const head = `<thead><tr>${cells(rows[0]).map((c, i) => cell('th', c, i)).join('')}</tr></thead>`;
+    const body = `<tbody>${rows.slice(2).map((r) => `<tr>${cells(r).map((c, i) => cell('td', c, i)).join('')}</tr>`).join('')}</tbody>`;
+    out.push(`<table>${head}${body}</table>`);
+  };
+
   for (const line of md.replace(/\r\n?/g, '\n').split('\n')) {
     if (fence) {
       if (/^```/.test(line)) { out.push(`<pre><code>${esc(fence.join('\n'))}</code></pre>`); fence = null; }
       else fence.push(line);
       continue;
     }
-    if (/^```/.test(line)) { flushPara(); flushList(); fence = []; continue; }
+    if (/^```/.test(line)) { flushPara(); flushList(); flushTable(); fence = []; continue; }
+    if (/^\s*\|/.test(line)) { flushPara(); flushList(); table.push(line); continue; }
+    flushTable();
 
     let m;
     if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
@@ -72,6 +92,6 @@ export const render = (md) => {
     }
   }
   if (fence) out.push(`<pre><code>${esc(fence.join('\n'))}</code></pre>`);
-  flushPara(); flushList();
+  flushTable(); flushPara(); flushList();
   return out.join('\n');
 };

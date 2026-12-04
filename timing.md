@@ -1,5 +1,16 @@
 # Timing
 
+| Step | Time (total / bot / human) |
+|---|---:|
+| [Site migration](#migration) | 29.5 / 8.5 / 21 min |
+| [Booking feature](#booking) | 11 / 10.3 / 0.7 min |
+| [Security hardening](#security) | 49 / 14.5 / 34.5 min |
+| **Sum** | **89.5 / 33.3 / 56.2 min** |
+
+*Bot* is time the agent was working; *human* is time it was waiting on the user (sign-ins, dashboard clicks, decisions, pushes and merges). Each section below explains its own split. Security hardening wasn't timed live: its numbers are estimates from the session log. The pre-render build step and other untimed follow-ups aren't included.
+
+## Site migration {#migration}
+
 Start: 2026-12-04 13:27:56 IST
 
 - Step 1 (build copy + commit) finished 13:29:05 — waiting on user: 0 min
@@ -9,19 +20,19 @@ Start: 2026-12-04 13:27:56 IST
 - Step 5 (Search Console domain property verified via DNS TXT at 13:53; sitemap submitted) finished 13:57:00 — waiting on user: 0 min (DNS wait counted under step 6)
 - Step 6 (demo.yehudab.com: CNAME → cname.vercel-dns.com in Cloudflare, domain added in Vercel, SSL issued) finished 13:57:00 — waiting on user: ~7 min (other half of the 13.7-min round: Cloudflare sign-in + DNS decision)
 
-## Totals
+### Totals
 
 - Finished: 13:57:27 IST
 - Total time: ~29.5 min (13:27:56 → 13:57:27)
 - Total time waiting on user: ~21 min (4.2 + 0.7 + 13.7 + 1.5 + 0.8)
 
-## Live URLs
+### Live URLs
 
 - Vercel: https://forgeline-demo-site.vercel.app
 - Domain: https://demo.yehudab.com
 - Repo: https://github.com/yehudab/forgeline-demo-site
 
-## Incomplete / notes
+### Incomplete / notes
 
 - Search Console: sitemap submitted, but Google hasn't crawled or indexed the page yet; that usually takes days.
 - GA4: reports can take up to 24–48h to show data.
@@ -80,13 +91,15 @@ Start: 2026-12-04 16:55:31 IST (question: "What about security audit?", after th
   - Test booking and rate-limit rows deleted
   - First CI run passed; Dependabot opened 2 pull requests, both passing
 - Prompt follow-ups: GitHub's current setting names (Secret Protection, CodeQL, private vulnerability reporting, malware alerts) 17:25:08; step 0 "public or private repo?" with trade-offs, and ordered lists keep their start number 17:28:48; both verified live 17:30:42 — waiting on user: ~10.6 min (reading, decisions, pushes)
-- Branch protection: none found on `main` 17:32:28; "Protect main" ruleset filled in (no deletions, no force pushes, pull requests only, CI check required, no bypass) and the prompt updated on branch `prompt-branch-protection` ~17:36 — waiting on user: ~1.3 min (decision), then GitHub's "Confirm access" (the user's 2FA)
+- Branch protection: none found on `main` 17:32:28; "Protect main" ruleset filled in (no deletions, no force pushes, pull requests only, CI check required, no bypass) and the prompt updated on branch `prompt-branch-protection` ~17:36 — waiting on user: ~1.3 min (decision); GitHub's "Confirm access" (the user's 2FA) happened in parallel
+- Ruleset confirmed active via GitHub's API 17:36:53 — waiting on user: ~0.4 min (branch push)
+- Merge order advised for the three open pull requests (this one and Dependabot's checkout v7 and setup-node v6) 17:38:30 — waiting on user: ~1.2 min (opening the pull request)
+- All three merged through the ruleset, CI green with the new action versions, prompt and this section live 17:44:26 — waiting on user: ~5.6 min (merges, including Dependabot's rebase)
 
 ### Security hardening totals
 
 - Core hardening (question → verified live): ~24 min (16:55:31 → 17:19:21), of which agent working ~8 min and waiting on user ~16 min (mostly the role password, Vercel env var and GitHub settings)
-- With the prompt follow-ups and branch protection: ~41 min (16:55:31 → ~17:36), of which agent working ~13 min and waiting on user ~28 min
-- Not finished when this was written: the ruleset still needs the user's "Confirm access", and this log reaches `main` through the first pull request under that ruleset
+- With the prompt follow-ups and branch protection: ~49 min (16:55:31 → 17:44:26), of which agent working ~14.5 min and waiting on user ~34.5 min
 
 ### Security hardening — notes
 
