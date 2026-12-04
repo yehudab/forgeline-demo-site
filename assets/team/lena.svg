@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Lena portrait">
+<rect width="320" height="320" fill="#e6f4ea"/>
+<circle cx="250" cy="70" r="46" fill="#ffffff" opacity=".45"/>
+<path d="M92 150c0-56 30-88 68-88s68 32 68 88v110h-136z" fill="#d9a35a"/>
+<path d="M60 320c0-62 44-100 100-100s100 38 100 100z" fill="#14161c"/>
+<path d="M138 196h44v34c0 12-10 20-22 20s-22-8-22-20z" fill="#f2c8a8"/>
+<path d="M138 214c12 8 32 8 44 0v-8h-44z" fill="#000" opacity=".12"/>
+<ellipse cx="160" cy="142" rx="54" ry="62" fill="#f2c8a8"/>
+<ellipse cx="106" cy="148" rx="9" ry="13" fill="#f2c8a8"/><ellipse cx="214" cy="148" rx="9" ry="13" fill="#f2c8a8"/>
+<path d="M104 140c0-46 24-70 56-70s56 24 56 70c-16-30-36-42-56-42s-40 12-56 42z" fill="#d9a35a"/>
+<ellipse cx="139" cy="146" rx="5" ry="6" fill="#1b1b1f"/><ellipse cx="181" cy="146" rx="5" ry="6" fill="#1b1b1f"/>
+<path d="M128 130q11-7 22 0M170 130q11-7 22 0" stroke="#d9a35a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M160 150q-6 14 0 18" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M144 178q16 12 32 0" stroke="#7a2e22" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="128" cy="164" r="8" fill="#ff7a7a" opacity=".22"/><circle cx="192" cy="164" r="8" fill="#ff7a7a" opacity=".22"/>
+<path d="M130 232l30 30 30-30" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
+</svg>

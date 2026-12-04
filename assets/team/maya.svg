@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Maya portrait">
+<rect width="320" height="320" fill="#ffe3d6"/>
+<circle cx="250" cy="70" r="46" fill="#ffffff" opacity=".45"/>
+<circle cx="110" cy="110" r="30" fill="#1b1311"/><circle cx="140" cy="82" r="32" fill="#1b1311"/><circle cx="180" cy="82" r="32" fill="#1b1311"/><circle cx="210" cy="110" r="30" fill="#1b1311"/><circle cx="102" cy="145" r="24" fill="#1b1311"/><circle cx="218" cy="145" r="24" fill="#1b1311"/><circle cx="160" cy="72" r="30" fill="#1b1311"/>
+<path d="M60 320c0-62 44-100 100-100s100 38 100 100z" fill="#2f3a56"/>
+<path d="M138 196h44v34c0 12-10 20-22 20s-22-8-22-20z" fill="#8d5a3b"/>
+<path d="M138 214c12 8 32 8 44 0v-8h-44z" fill="#000" opacity=".12"/>
+<ellipse cx="160" cy="142" rx="54" ry="62" fill="#8d5a3b"/>
+<ellipse cx="106" cy="148" rx="9" ry="13" fill="#8d5a3b"/><ellipse cx="214" cy="148" rx="9" ry="13" fill="#8d5a3b"/>
+<path d="M110 128c4-34 26-52 50-52s46 18 50 52c-14-14-30-20-50-20s-36 6-50 20z" fill="#1b1311"/>
+<ellipse cx="139" cy="146" rx="5" ry="6" fill="#1b1b1f"/><ellipse cx="181" cy="146" rx="5" ry="6" fill="#1b1b1f"/>
+<path d="M128 130q11-7 22 0M170 130q11-7 22 0" stroke="#1b1311" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M160 150q-6 14 0 18" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M144 178q16 12 32 0" stroke="#7a2e22" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="128" cy="164" r="8" fill="#ff7a7a" opacity=".22"/><circle cx="192" cy="164" r="8" fill="#ff7a7a" opacity=".22"/>
+<g fill="none" stroke="#1b1b1f" stroke-width="3.5"><rect x="120" y="132" width="36" height="28" rx="9"/><rect x="164" y="132" width="36" height="28" rx="9"/><path d="M156 144h8M120 142l-12-4M200 142l12-4"/></g>
+<path d="M130 232l30 30 30-30" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
+</svg>
