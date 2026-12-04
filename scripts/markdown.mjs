@@ -1,5 +1,5 @@
 // Small Markdown renderer used at build time (scripts/build.mjs).
-// Supports headings (with optional `{#id}`), lists, fenced code, rules,
+// Supports headings (with optional `{#id}`), lists (one nesting level), fenced code, rules,
 // paragraphs, inline code, bold, italics, links and bare URLs.
 export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -27,7 +27,9 @@ export const render = (md) => {
   const uniqueId = (id) => { let u = id, n = 2; while (used.has(u)) u = `${id}-${n++}`; used.add(u); return u; };
   let list = null, para = [], fence = null;
   const flushPara = () => { if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; } };
-  const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`); list = null; } };
+  // A list item is { text, sub }; `sub` is an optional one-level nested list.
+  const listHtml = (l) => `<${l.tag}>${l.items.map((i) => `<li>${inline(i.text)}${i.sub ? listHtml(i.sub) : ''}</li>`).join('')}</${l.tag}>`;
+  const flushList = () => { if (list) { out.push(listHtml(list)); list = null; } };
 
   for (const line of md.replace(/\r\n?/g, '\n').split('\n')) {
     if (fence) {
@@ -50,10 +52,19 @@ export const render = (md) => {
     } else if ((m = line.match(/^\s*([-*+]|\d+\.)\s+(.*)$/))) {
       flushPara();
       const tag = /\d/.test(m[1]) ? 'ol' : 'ul';
-      if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
-      list.items.push(m[2]);
+      const parent = list?.items[list.items.length - 1];
+      if (/^\s{2,}/.test(line) && parent) {
+        // Indented item under an open list: nest it in the previous item.
+        if (!parent.sub || parent.sub.tag !== tag) parent.sub = { tag, items: [] };
+        parent.sub.items.push({ text: m[2] });
+      } else {
+        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
+        list.items.push({ text: m[2] });
+      }
     } else if (/^\s+\S/.test(line) && list) {
-      list.items[list.items.length - 1] += ' ' + line.trim();
+      const last = list.items[list.items.length - 1];
+      const target = last.sub ? last.sub.items[last.sub.items.length - 1] : last;
+      target.text += ' ' + line.trim();
     } else if (!line.trim()) {
       flushPara(); flushList();
     } else {
