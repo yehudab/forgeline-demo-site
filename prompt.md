@@ -20,3 +20,14 @@ Steps:
 6. Connect my domain `<DOMAIN>` (registrar: `<REGISTRAR>`): add it in Vercel and set the DNS records at the registrar.
 
 Whenever a step needs me to sign in, approve access or click something in a dashboard, stop and tell me exactly what to do, then continue when I say "done". Don't wait on anything you can do yourself.
+
+## What if I don't have a GitHub, Vercel or GA4 account?
+
+Before step 2, check which of these accounts I already have. If any are missing, tell me in one message which ones to create, in this order, and what to pick on each sign-up page. I'll create them myself (passwords, verification codes and terms are mine to handle), then say "done":
+
+1. **GitHub** (github.com/signup): the free plan is enough. Create it first, because Vercel signs in with it.
+2. **Vercel** (vercel.com/signup): choose the free **Hobby** plan and **Continue with GitHub**, so the repo link in step 3 needs no extra setup.
+3. **Google account** (accounts.google.com/signup): one account covers both GA4 and Search Console. If I already use Gmail, that account works.
+4. **GA4** (analytics.google.com): no separate sign-up. If I have no Analytics account yet, step 4 starts with "Create an account". Name it and let me accept Google's terms, then continue with the property and data stream.
+
+Don't create accounts for me, and don't stop the whole task over a missing account: build and commit the site (step 1) while I'm signing up.
