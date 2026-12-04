@@ -62,3 +62,36 @@ Start: 2026-12-04 15:47:09 IST
 - No rate limiting on /api/book beyond the honeypot and validation.
 - `git push` is still blocked for the agent by auto mode, so every deploy needs a manual push.
 - Local testing used an embedded Postgres (PGlite) because Docker wasn't running.
+
+## Security hardening {#security}
+
+Not timed live. These times are reconstructed afterwards from the session log (message timestamps), so treat them as estimates, accurate to about a minute.
+
+Start: 2026-12-04 16:55:31 IST (question: "What about security audit?", after the build step had stopped serving db/migrations/*.sql)
+
+- Live site audited and plan proposed (headers, rate limit, database role, Dependabot, branch of the prompt) 16:56 — waiting on user: ~3.1 min (decision: "Do both")
+- Prompt: "serve only an allowlisted build folder" rule, step 7 security check, "Keeping it secure after launch" section; site: security headers with a CSP and a build-time CSP guard, rate limits on /api/book (migration 002), least-privilege `booking_app` role (migration 003), Dependabot config and CI check; git history scanned for secrets (16 commits, clean); everything tested locally; migrations 002 and 003 applied in Neon 17:04:10 — waiting on user: 0 min
+- `booking_app` password: Neon's Reset password refused a role with no password; instructions corrected (temporary password first, then reset) 17:05:58 — waiting on user: ~1.4 min
+- User set the role password, added APP_DATABASE_URL in Vercel, pushed and turned on GitHub's security settings 17:17:14 — waiting on user: ~11.3 min
+- Verified live 17:19:21 — waiting on user: 0 min
+  - All six security headers on pages and /api; no CSP errors; fonts, booking widget and the GA4 hit (`g/collect`) still work
+  - Migrations, scripts, .github and templates return 404
+  - Live booking 201 through `booking_app` (seen in pg_stat_activity); 10th attempt from one IP → 429 with Retry-After
+  - Test booking and rate-limit rows deleted
+  - First CI run passed; Dependabot opened 2 pull requests, both passing
+- Prompt follow-ups: GitHub's current setting names (Secret Protection, CodeQL, private vulnerability reporting, malware alerts) 17:25:08; step 0 "public or private repo?" with trade-offs, and ordered lists keep their start number 17:28:48; both verified live 17:30:42 — waiting on user: ~10.6 min (reading, decisions, pushes)
+- Branch protection: none found on `main` 17:32:28; "Protect main" ruleset filled in (no deletions, no force pushes, pull requests only, CI check required, no bypass) and the prompt updated on branch `prompt-branch-protection` ~17:36 — waiting on user: ~1.3 min (decision), then GitHub's "Confirm access" (the user's 2FA)
+
+### Security hardening totals
+
+- Core hardening (question → verified live): ~24 min (16:55:31 → 17:19:21), of which agent working ~8 min and waiting on user ~16 min (mostly the role password, Vercel env var and GitHub settings)
+- With the prompt follow-ups and branch protection: ~41 min (16:55:31 → ~17:36), of which agent working ~13 min and waiting on user ~28 min
+- Not finished when this was written: the ruleset still needs the user's "Confirm access", and this log reaches `main` through the first pull request under that ruleset
+
+### Security hardening — notes
+
+- The leak that started this: before the build step, the repo root was served, so db/migrations/001_create_bookings.sql (table definition only, no data or secrets) was publicly downloadable. Fixed by serving only `dist/`.
+- The "No rate limiting on /api/book" note in the booking section above is now fixed (10 attempts / 10 min and 3 bookings / day per IP, 2 upcoming bookings per email).
+- The API now connects as `booking_app`, which can only read and add bookings. The owner role is kept for migrations in the Neon console.
+- The role's password was created by the user in Neon and set in Vercel by the user; the agent never saw it.
+- Updates: Vercel and Neon patch their platforms; Dependabot opens pull requests for the site's dependencies, the CI check runs on each, and the user merges.
