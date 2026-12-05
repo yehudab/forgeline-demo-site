@@ -5,7 +5,8 @@
 | [Site migration](#migration) | 29.5 / 8.5 / 21 min |
 | [Booking feature](#booking) | 11 / 10.3 / 0.7 min |
 | [Security hardening](#security) | 49 / 14.5 / 34.5 min |
-| **Sum** | **89.5 / 33.3 / 56.2 min** |
+| [Legal & compliance](#legal) | 46.7 / 36 / 10.7 min |
+| **Sum** | **136.2 / 69.3 / 66.9 min** |
 
 *Bot* is time the agent was working; *human* is time it was waiting on the user (sign-ins, dashboard clicks, decisions, pushes and merges). Each section below explains its own split. Security hardening wasn't timed live: its numbers are estimates from the session log. The pre-render build step and other untimed follow-ups aren't included.
 
@@ -108,3 +109,57 @@ Start: 2026-12-04 16:55:31 IST (question: "What about security audit?", after th
 - The API now connects as `booking_app`, which can only read and add bookings. The owner role is kept for migrations in the Neon console.
 - The role's password was created by the user in Neon and set in Vercel by the user; the agent never saw it.
 - Updates: Vercel and Neon patch their platforms; Dependabot opens pull requests for the site's dependencies, the CI check runs on each, and the user merges.
+
+## Legal & compliance {#legal}
+
+Start: 2026-12-05 11:23:36 IST
+
+- Plan made and one batched request sent (add `CRON_SECRET` in Vercel; everything else decided by the agent) 11:25:14. The user added the secret while the agent kept building: waiting on user 0 min.
+- 4 (booking form notice, no consent checkbox) 11:26:37
+- 3 (retention): migration 004 adds a `SECURITY DEFINER` function that deletes bookings 90 days after the meeting. `booking_app` may run it but still can't delete bookings directly. Also added the daily Vercel Cron endpoint `/api/retention`, which refuses requests without `CRON_SECRET`. Migration applied in Neon 11:29:22.
+- Facts checked for the documents (Neon region Frankfurt, 6-hour restore history; GA4 retention 2 months for event data and 14 months for user data; Google signals off) 11:29:47
+- 2 (privacy policy) 11:30:40. The booking API's error logs could have included booking details from database errors; they now log only the error code and message.
+- 6 (terms) 11:30:57
+- 1 (cookie consent and self-hosted fonts) verified locally 11:32:02:
+  - No Google requests or cookies before a choice or after "Reject all".
+  - "Accept all" sends a `g/collect` hit with analytics granted.
+  - Withdrawing deletes the `_ga` cookies.
+  - The Google tag container loads only after consent (Consent Mode v2, every type denied by default). No requests go to Google Fonts.
+- 7 (accessibility fixes) 11:39:41:
+  - axe-core 4.14 found contrast, accessible name, target size, landmark, ARIA and 320px reflow issues.
+  - Fixed: carousel pause/play, skip link, darker brand shade for small text and buttons, focus ring contrast, error messages tied to their fields, focus never hidden behind the sticky footer or the banner.
+  - Result: 0 violations on every page at 1280, 640 and 320 px, plus the keyboard and reduced-motion checks.
+- 5 (cookie table, built from a real browser session after "Accept all") 11:39:22. At the user's request it was merged into the privacy policy as a section at 11:42:08, and `/cookies` was removed at 11:44:30.
+- 7 (accessibility statement) 11:42:29; final local axe run passed 11:44:30
+- Committed 11:44:40; pull request #5 opened 11:47:21 — waiting on user: 2.2 min (push)
+- CodeQL flagged the build script's tag-stripping regex. It wasn't exploitable, and its suggested fix would have broken the Node build. Replaced the regex with `aria-labelledby`, re-checked 11:52:54 — waiting on user: 2.0 min (reviewing the pull request)
+- Pushed and merged; deploy live 11:54:55 — waiting on user: 2.0 min (push, checks, merge)
+- Live checks done 11:57:43:
+  - New pages, titles, canonicals, notice and sitemap are live; `/cookies`, source, migrations and templates return 404; strict CSP with no Google Fonts.
+  - Consent on the live domain: nothing before consent or after "Reject all"; "Accept all" sets `_ga` and `_ga_ZVKXDCW6DJ` on `.yehudab.com`, matching the policy, and sends a hit; withdrawing clears them.
+  - Booking through the UI → 201. The same slot again → 409 (double booking blocked). Bad email and the spam trap → 400. The 10th attempt → 429 with Retry-After.
+  - `/api/retention` without the secret → 401. The cron job is active (daily at 02:15 UTC). `CRON_SECRET` is set for Production.
+  - The test booking and attempts were deleted in Neon.
+- Timer paused 11:57:43 to write this page, then resumed at 11:58:50 when the user reported that a first visit opened mid-page.
+- Bug found 11:58:50: when slots loaded, the booking widget called `scrollIntoView` to show the selected day in the day strip. That also scrolled the whole page, to about 2,900 px on desktop and 5,200 px on mobile. The bug dates from the booking feature. Fixed by scrolling only the strip, verified locally and committed 11:59:26.
+- Pull request #6 (the fix and the `prompt.md` section) opened 12:00:33 and merged 12:04:10 — waiting on user: 4.0 min (push, merge)
+- Vercel didn't start a production deploy for the merge, though the preview had built. The agent found this 12:08:00; the user started "Deploy to Production" for `main` from the dashboard (the agent's click was blocked) — waiting on user: 0.5 min
+- Fix live and verified 12:11:43: a fresh visit stays at the top at 1280 and 390 px.
+
+### Legal & compliance totals
+
+- Total: 46.7 min:
+  - 11:23:36 → 11:57:43: 34.1 min
+  - 11:58:50 → 12:11:43: 12.9 min, less 0.3 min of `prompt.md` writing
+- Waiting on user: 10.7 min (pushes, pull request review, merges, the manual deploy; the `CRON_SECRET` setup ran in parallel)
+- Agent working: 36 min, including 3.6 min waiting for a deploy that never started
+- Not included: updating this page and `prompt.md`.
+
+### Legal & compliance — incomplete / notes
+
+- Vercel didn't auto-deploy the merge of pull request #6. If it skips this page's merge too, start "Deploy to Production" for `main` in Vercel → Deployments → ⋯ → Create Deployment. If it keeps happening, check Vercel → Settings → Git.
+- The cron job hasn't run yet: Vercel's "Run" menu didn't open in the agent's browser. Its first scheduled run is 2026-12-06 04:15 IST. Check its invocation in Vercel → Schedules → Cron Jobs.
+- Vercel now labels Cron Jobs "Legacy" in favor of Schedules. It still runs; moving to Schedules is a later change.
+- Accessibility wasn't tested with a screen reader, so the statement says "partially conformant".
+- The legal documents are templates, written to match what the site does. They are not legal advice.
+
