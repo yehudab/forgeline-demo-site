@@ -90,14 +90,14 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'day-btn';
-      b.setAttribute('role', 'option');
-      b.setAttribute('aria-selected', String(key === selectedDay));
-      b.setAttribute('aria-label', `${longFmt.format(date)}${count ? `, ${count} times available` : ', no times available'}`);
+      b.setAttribute('aria-pressed', String(key === selectedDay));
       b.disabled = !count;
-      b.innerHTML = '<span class="dow"></span><span class="dom"></span><span class="mon"></span>';
+      // The accessible name starts with the visible text (WCAG 2.5.3).
+      b.innerHTML = '<span class="dow"></span><span class="dom"></span><span class="mon"></span><span class="sr-only"></span>';
       b.querySelector('.dow').textContent = dowFmt.format(date);
       b.querySelector('.dom').textContent = domFmt.format(date);
       b.querySelector('.mon').textContent = monFmt.format(date);
+      b.querySelector('.sr-only').textContent = count ? `, ${count} times available` : ', no times available';
       b.addEventListener('click', () => {
         selectedDay = key;
         selectedSlot = null;
@@ -107,7 +107,7 @@
       });
       dayList.appendChild(b);
     }
-    dayList.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    dayList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function renderSlots() {
@@ -125,8 +125,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'slot-btn';
-      b.setAttribute('role', 'option');
-      b.setAttribute('aria-selected', String(iso === selectedSlot));
+      b.setAttribute('aria-pressed', String(iso === selectedSlot));
       b.textContent = timeFmt.format(d);
       b.addEventListener('click', () => {
         selectedSlot = iso;
@@ -154,12 +153,16 @@
     const wrap = input.closest('.field');
     wrap.querySelector('.field-error')?.remove();
     input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
     if (msg) {
+      // Tied to the field, so screen readers read it with the field.
       input.setAttribute('aria-invalid', 'true');
       const e = document.createElement('span');
       e.className = 'field-error';
+      e.id = `${input.id}-error`;
       e.textContent = msg;
       wrap.appendChild(e);
+      input.setAttribute('aria-describedby', e.id);
     }
   };
   const clearErrors = () => ['name', 'email', 'company', 'note'].forEach((n) => fieldErr(n, ''));
@@ -181,7 +184,7 @@
     let bad = false;
     if (!payload.name) { fieldErr('name', 'Please enter your name.'); bad = true; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) { fieldErr('email', 'Please enter a valid email address.'); bad = true; }
-    if (bad) return;
+    if (bad) { form.querySelector('[aria-invalid="true"]')?.focus(); return; }
 
     busy = true;
     submitBtn.disabled = true;
@@ -218,6 +221,7 @@
       if (data.errors) {
         for (const [k, v] of Object.entries(data.errors)) fieldErr(k, v);
         if (data.errors.start) showAlert(data.errors.start);
+        form.querySelector('[aria-invalid="true"]')?.focus();
         return;
       }
       showAlert(data.message || 'Something went wrong. Please try again.');

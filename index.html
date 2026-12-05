@@ -2,13 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Google tag (GA4: G-ZVKXDCW6DJ) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TTHCHSKB"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
+  <!-- Consent first: sets Consent Mode defaults and loads the Google tag (GA4: G-ZVKXDCW6DJ) only after consent. -->
+  <script src="consent.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forgeline Software — Contract Software Engineering</title>
   <meta name="description" content="Forgeline is a senior contract software team. We design, build and run web platforms, mobile apps and cloud infrastructure for growing companies.">
@@ -23,16 +18,16 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Forgeline Software — Contract Software Engineering">
   <meta name="twitter:description" content="Forgeline is a senior contract software team. We design, build and run web platforms, mobile apps and cloud infrastructure for growing companies.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a href="#home" class="logo" aria-label="Forgeline home">
+      <a href="#home" class="logo">
         <span class="logo-mark" aria-hidden="true">F</span>
         <span class="logo-text">Forgeline</span>
       </a>
@@ -49,7 +44,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <!-- HOME -->
     <section id="home" class="hero">
       <div class="container hero-inner">
@@ -184,11 +179,11 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
           <p class="eyebrow">Testimonials</p>
           <h2>What our clients say.</h2>
         </div>
-        <div class="carousel" aria-roledescription="carousel" aria-label="Client testimonials">
+        <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Client testimonials">
           <button class="carousel-btn prev" aria-label="Previous testimonial">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="carousel-viewport">
+          <div class="carousel-viewport" aria-live="off">
             <ul class="carousel-track">
               <li class="slide" aria-roledescription="slide" aria-label="1 of 5">
                 <blockquote>
@@ -225,7 +220,13 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
           <button class="carousel-btn next" aria-label="Next testimonial">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="carousel-dots" role="tablist" aria-label="Choose testimonial"></div>
+          <div class="carousel-controls">
+            <button type="button" class="carousel-pause" aria-label="Pause testimonials">
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+            </button>
+            <div class="carousel-dots" role="group" aria-label="Choose testimonial"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -250,14 +251,14 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
               <span class="booking-num">1</span>
               <span>Choose a day</span>
             </div>
-            <div class="day-list" role="listbox" aria-label="Available days"></div>
+            <div class="day-list" role="group" aria-label="Available days"></div>
 
             <div class="booking-label">
               <span class="booking-num">2</span>
               <span>Choose a time</span>
               <span class="tz-label"></span>
             </div>
-            <div class="slot-grid" role="listbox" aria-label="Available times">
+            <div class="slot-grid" role="group" aria-label="Available times">
               <p class="booking-hint">Loading available times…</p>
             </div>
 
@@ -290,6 +291,7 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
                 <input id="b-website" name="website" type="text" tabindex="-1" autocomplete="off">
               </div>
               <button type="submit" class="btn btn-primary">Confirm booking</button>
+              <p class="booking-privacy">We use your details only to arrange and hold this call, and delete them 90 days after it. See our <a href="/privacy">privacy policy</a>.</p>
             </form>
           </div>
 
@@ -337,7 +339,7 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
     </section>
   </main>
 
-  <footer class="sticky-footer" aria-label="Contact links">
+  <nav class="sticky-footer" aria-label="Contact links">
     <div class="container footer-icons">
       <a href="https://github.com/" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
@@ -352,15 +354,16 @@ project.<span class="f">ship</span>(); <span class="c">// ✓ on time</span></co
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       </a>
     </div>
-  </footer>
+  </nav>
 
-  <div class="legal">
+  <footer class="legal">
     <div class="container">
-      <p>© 2026 Forgeline Software. All rights reserved.</p>
+      <p class="legal-line"><span>© 2026 Forgeline Software. All rights reserved.</span>
+        <span class="legal-links"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/accessibility">Accessibility</a> · <button type="button" class="link-btn" data-cookie-settings>Cookie settings</button></span></p>
       <p class="disclaimer">For demo purpose only.</p>
       <p class="meta-links">About this migration: <a href="prompt.html">Prompt</a> · <a href="timing.html">Timing</a></p>
     </div>
-  </div>
+  </footer>
 
   <script src="script.js"></script>
   <script src="booking.js"></script>

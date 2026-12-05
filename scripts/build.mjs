@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
 
 const PUBLIC = [
-  'index.html', 'styles.css', 'script.js', 'booking.js', 'md-page.css',
+  'index.html', 'styles.css', 'fonts.css', 'consent.js', 'script.js', 'booking.js', 'md-page.css',
   'robots.txt', 'sitemap.xml', 'timing.md', 'prompt.md', 'assets',
 ];
 
@@ -20,6 +20,17 @@ const PAGES = [
   { template: 'pages/timing.html', source: 'timing.md', output: 'timing.html' },
   { template: 'pages/prompt.html', source: 'prompt.md', output: 'prompt.html' },
 ];
+
+// Legal pages: rendered from legal/*.md into the site's own layout
+// (header, sticky footer, legal footer). vercel.json rewrites /privacy to
+// /privacy.html and so on; the canonical URL is the short one.
+const LEGAL = [
+  { slug: 'privacy', title: 'Privacy policy — Forgeline Software', description: 'How Forgeline Software collects, uses and protects personal data on this site: bookings, analytics, cookies and server logs, legal bases, retention and your rights under GDPR and Israeli law.' },
+  { slug: 'terms', title: 'Terms of use — Forgeline Software', description: 'Terms for using the Forgeline Software website and booking a demo call: acceptable use, intellectual property, bookings, disclaimers and governing law.' },
+  { slug: 'accessibility', title: 'Accessibility statement — Forgeline Software', description: 'The accessibility standard this site targets (WCAG 2.2 AA, IS 5568), its conformance status, how it was tested, known limitations, and how to report a problem.' },
+];
+
+const escAttr = (v) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
@@ -31,6 +42,26 @@ for (const p of PAGES) {
   if (!tpl.includes('{{content}}')) throw new Error(`${p.template}: missing {{content}}`);
   const html = render(await readFile(join(root, p.source), 'utf8'));
   await writeFile(join(out, p.output), tpl.replace('{{content}}', () => html));
+}
+
+const legalTpl = await readFile(join(root, 'pages/legal.html'), 'utf8');
+for (const p of LEGAL) {
+  let html = render(await readFile(join(root, 'legal', `${p.slug}.md`), 'utf8'));
+  // Wide tables scroll inside a keyboard-focusable region at narrow widths.
+  // Each region is labelled by the heading above it (aria-labelledby), so the
+  // names are unique and no heading text has to be parsed out of the HTML.
+  let headingId = null;
+  html = html.replace(/<h[1-3] id="([\w-]+)"[^>]*>|<table>/g, (m, id) => {
+    if (id !== undefined) { headingId = id; return m; }
+    if (!headingId) throw new Error(`${p.slug}: a table needs a heading above it`);
+    return `<div class="table-wrap" role="region" aria-labelledby="${headingId}" tabindex="0"><table>`;
+  }).replace(/<\/table>/g, '</table></div>');
+  const page = legalTpl
+    .replace(/\{\{title\}\}/g, () => escAttr(p.title))
+    .replace(/\{\{description\}\}/g, () => escAttr(p.description))
+    .replace(/\{\{path\}\}/g, `/${p.slug}`)
+    .replace('{{content}}', () => html);
+  await writeFile(join(out, `${p.slug}.html`), page);
 }
 
 // CSP guard: every inline <script> in the output must be allowed by its hash in
@@ -48,4 +79,4 @@ for (const f of (await readdir(out)).filter((n) => n.endsWith('.html'))) {
   if (/<style[\s>]|\sstyle=/i.test(html)) throw new Error(`${f}: inline styles are blocked by the CSP; move them to a stylesheet`);
 }
 
-console.log(`Built ${PUBLIC.length} public entries and ${PAGES.length} pre-rendered pages into dist/`);
+console.log(`Built ${PUBLIC.length} public entries and ${PAGES.length + LEGAL.length} pre-rendered pages into dist/`);
