@@ -12,7 +12,7 @@ This also covers Israel's requirements: the Equal Rights for Persons with Disabi
 
 ## Conformance status {#status}
 
-**Partially conformant.** In our own audit, described below, every page met WCAG 2.2 AA. We haven't yet tested with a screen reader, so we don't claim full conformance (see [Known limitations](#limitations)). We have no external certification or third-party audit.
+**Partially conformant.** In our own audit, described below, every page met WCAG 2.2 AA, including a check with VoiceOver on macOS. We haven't tested with other screen readers, so we don't claim full conformance (see [Known limitations](#limitations)). We have no external certification or third-party audit.
 
 ## How we tested {#audit}
 
@@ -27,6 +27,7 @@ We ran our own audit on **5 December 2026** on every page: the home page, the pr
   - **Booking:** day and time pickers, form fields and submission.
   - **Cookie banner:** "Accept all", "Reject all", "Customize" and "Cookie settings".
   - **Focus:** that it is always visible and never hidden behind the sticky header, footer or cookie banner.
+- **Screen reader:** we checked the site with VoiceOver on macOS. The check found that the code illustration at the top of the home page was skipped. It is now announced as one image with a short description, rather than read line by line.
 - **By hand:**
   - color contrast of text and focus indicators;
   - that form labels and error messages are tied to their fields;
@@ -46,11 +47,12 @@ We ran our own audit on **5 December 2026** on every page: the home page, the pr
 - **Carousel dots:** they now have a touch target of at least 24 by 24 pixels.
 - **Landmarks:** we fixed page landmarks and the names of scrollable tables.
 - **Reflow:** removed sideways scrolling at 320 pixels.
+- **Code illustration:** the code sample at the top of the home page is announced as one image with a short description.
 - **Obscured focus:** focused elements are scrolled clear of the sticky footer and the open cookie banner.
 
 ## Known limitations {#limitations}
 
-- **Screen readers:** we haven't yet tested with screen readers such as NVDA, JAWS or VoiceOver. Our checks of names, roles and announcements are automated and code-level.
+- **Screen readers:** we checked with VoiceOver on macOS only. We haven't tested with NVDA or JAWS on Windows, or with VoiceOver or TalkBack on mobile phones.
 - **Contact form:** on this demo site it doesn't send messages.
 - **Time zones:** booking times are shown in the time zone your browser reports. If that is wrong, the times shown will be wrong too.
 - **Third-party content:** Google Analytics (only with your consent) adds no visible content. We don't control the accessibility of external sites we link to.
