@@ -66,7 +66,7 @@ export default async function handler(req, res) {
       await db().query("DELETE FROM booking_attempts WHERE at < now() - interval '1 day'");
     }
   } catch (err) {
-    console.error('rate limit check failed', err);
+    console.error('rate limit check failed', err?.code, err?.message); // never the whole error: its detail can contain row values
     return send(res, 500, { error: 'server_error', message: 'Could not save your booking. Please try again.' });
   }
 
@@ -128,7 +128,7 @@ export default async function handler(req, res) {
     if (err && err.code === '23505') {
       return send(res, 409, { error: 'slot_taken', message: 'Sorry, someone just booked that time. Please pick another slot.' });
     }
-    console.error('booking insert failed', err);
+    console.error('booking insert failed', err?.code, err?.message);
     return send(res, 500, { error: 'server_error', message: 'Could not save your booking. Please try again.' });
   }
 }

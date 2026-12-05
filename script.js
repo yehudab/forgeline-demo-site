@@ -19,11 +19,13 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  const sections = navLinks
+  // Only in-page links (#team) take part; on the legal pages they are /#team.
+  const inPage = navLinks.filter((a) => a.getAttribute('href').startsWith('#'));
+  const sections = inPage
     .map((a) => document.querySelector(a.getAttribute('href')))
     .filter(Boolean);
   const setActive = (id) =>
-    navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+    inPage.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
 
   const updateActive = () => {
     const probe = window.scrollY + window.innerHeight * 0.35;
@@ -34,61 +36,82 @@
     }
     setActive(current);
   };
-  window.addEventListener('scroll', updateActive, { passive: true });
-  updateActive();
+  if (sections.length) {
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+  }
 
   // ---------- Testimonials carousel ----------
+  // Auto-advances every 6 s, with a visible pause/play button (WCAG 2.2.2).
+  // It starts paused for visitors who prefer reduced motion, and it holds
+  // still while hovered or focused.
   const carousel = document.querySelector('.carousel');
-  const track = carousel.querySelector('.carousel-track');
-  const slides = [...track.children];
-  const dotsWrap = carousel.querySelector('.carousel-dots');
-  let index = 0;
-  let timer = null;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (carousel) {
+    const track = carousel.querySelector('.carousel-track');
+    const slides = [...track.children];
+    const dotsWrap = carousel.querySelector('.carousel-dots');
+    const viewport = carousel.querySelector('.carousel-viewport');
+    const pauseBtn = carousel.querySelector('.carousel-pause');
+    let index = 0;
+    let timer = null;
+    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let holding = false; // hover or focus inside the carousel
 
-  const dots = slides.map((_, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-label', `Show testimonial ${i + 1}`);
-    b.addEventListener('click', () => { go(i); restart(); });
-    dotsWrap.appendChild(b);
-    return b;
-  });
+    const dots = slides.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Show testimonial ${i + 1}`);
+      b.addEventListener('click', () => go(i));
+      dotsWrap.appendChild(b);
+      return b;
+    });
 
-  const go = (i) => {
-    index = (i + slides.length) % slides.length;
-    track.style.transform = `translateX(-${index * 100}%)`;
-    slides.forEach((s, n) => s.setAttribute('aria-hidden', String(n !== index)));
-    dots.forEach((d, n) => d.setAttribute('aria-selected', String(n === index)));
-  };
+    const go = (i) => {
+      index = (i + slides.length) % slides.length;
+      track.style.transform = `translateX(-${index * 100}%)`;
+      slides.forEach((s, n) => {
+        s.setAttribute('aria-hidden', String(n !== index));
+        s.inert = n !== index;
+      });
+      dots.forEach((d, n) => d.setAttribute('aria-current', String(n === index)));
+      sync();
+    };
 
-  const start = () => { if (!reduceMotion) timer = setInterval(() => go(index + 1), 6000); };
-  const stop = () => { clearInterval(timer); timer = null; };
-  const restart = () => { stop(); start(); };
+    const sync = () => {
+      clearInterval(timer);
+      timer = null;
+      const running = !paused && !holding;
+      if (running) timer = setInterval(() => go(index + 1), 6000);
+      // Announce slide changes only when they are not automatic.
+      viewport.setAttribute('aria-live', running ? 'off' : 'polite');
+      pauseBtn.classList.toggle('is-paused', paused);
+      pauseBtn.setAttribute('aria-label', paused ? 'Play testimonials' : 'Pause testimonials');
+    };
 
-  carousel.querySelector('.prev').addEventListener('click', () => { go(index - 1); restart(); });
-  carousel.querySelector('.next').addEventListener('click', () => { go(index + 1); restart(); });
-  carousel.addEventListener('mouseenter', stop);
-  carousel.addEventListener('mouseleave', start);
-  carousel.addEventListener('focusin', stop);
-  carousel.addEventListener('focusout', start);
+    pauseBtn.addEventListener('click', () => { paused = !paused; sync(); });
+    carousel.querySelector('.prev').addEventListener('click', () => go(index - 1));
+    carousel.querySelector('.next').addEventListener('click', () => go(index + 1));
+    carousel.addEventListener('mouseenter', () => { holding = true; sync(); });
+    carousel.addEventListener('mouseleave', () => { holding = carousel.contains(document.activeElement); sync(); });
+    carousel.addEventListener('focusin', () => { holding = true; sync(); });
+    carousel.addEventListener('focusout', (e) => {
+      if (!carousel.contains(e.relatedTarget)) { holding = carousel.matches(':hover'); sync(); }
+    });
 
-  // Swipe
-  let startX = null;
-  const viewport = carousel.querySelector('.carousel-viewport');
-  viewport.addEventListener('pointerdown', (e) => { startX = e.clientX; });
-  viewport.addEventListener('pointerup', (e) => {
-    if (startX === null) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 40) { go(index + (dx < 0 ? 1 : -1)); restart(); }
-    startX = null;
-  });
-  viewport.addEventListener('pointercancel', () => { startX = null; });
+    // Swipe
+    let startX = null;
+    viewport.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+    viewport.addEventListener('pointerup', (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+      startX = null;
+    });
+    viewport.addEventListener('pointercancel', () => { startX = null; });
 
-  go(0);
-  start();
+    go(0);
+  }
 
   // ---------- Contact form: intentionally does nothing ----------
-  document.querySelector('.contact-form').addEventListener('submit', (e) => e.preventDefault());
+  document.querySelector('.contact-form')?.addEventListener('submit', (e) => e.preventDefault());
 })();
