@@ -22,6 +22,7 @@ Steps:
 5. Add the site to Google Search Console, verify ownership, and submit the sitemap.
 6. Connect my domain `<DOMAIN>` (registrar: `<REGISTRAR>`): add it in Vercel and set the DNS records at the registrar.
 7. Run the security check below against the live site, fix what it finds, and set up the update monitoring in "Keeping it secure after launch". Don't call the migration done before this step passes.
+8. Add the legal and compliance layer in "Legal & compliance" below, then re-run the checks from the earlier steps on the live site.
 
 Whenever a step needs me to sign in, approve access or click something in a dashboard, stop and tell me exactly what to do, then continue when I say "done". Don't wait on anything you can do yourself.
 
@@ -92,6 +93,56 @@ Security fixes keep coming after launch, so set up who watches for them and who 
 - **Protect the main branch** once the site is live: Settings → Rules → Rulesets → New branch ruleset, target the default branch, Active, no bypass list. Turn on Restrict deletions, Block force pushes, Require a pull request before merging (0 approvals if I work alone, since GitHub doesn't let me approve my own pull requests) and Require status checks to pass (the CI check). From then on every change, yours, mine and Dependabot's, reaches production through a pull request that passed the check, and a leaked token or a mistaken command can't rewrite or delete `main`. Commit your changes to a branch and tell me to push it and merge the pull request. Rulesets are free on public repos; on a private repo they need a paid GitHub plan, so tell me if mine doesn't have one.
 - **Who deploys:** Dependabot opens a pull request; the check runs and Vercel posts a preview link; I review and merge, and Vercel deploys. Don't turn on automatic merging unless I ask.
 - **Zero-days:** a hole with no fix yet can't be patched by anyone. What limits the damage is a small attack surface: few dependencies, a static build, a limited database user and rate limits. When a fix ships, Dependabot opens the pull request.
+
+## Legal & compliance
+
+The new site needs the same legal documents and notices as the source site, written to match what the new site really does.
+
+**Start from the source site.** Look for a privacy policy, cookie policy or banner, terms of use, accessibility statement and any notices on its forms.
+
+- **If the source site has any of these:** migrate them as they are, word for word, and give them the same URLs where possible. Then list for me every statement that no longer matches the new site, for example a different host, analytics tool, form service or retention period. Don't rewrite legal text yourself.
+- **If it has none:** write templates from the list below, and open every page with a visible notice that they are templates and not legal advice. Tell me clearly that a lawyer has to review them before the site goes live.
+
+Ask me at the start for:
+
+- the legal identity (company name, city and country, and a contact email for privacy and accessibility requests);
+- the countries the visitors come from, so you know which laws apply (for example GDPR in the EU, or local privacy and accessibility laws).
+
+Don't invent registration numbers, addresses or named people.
+
+Write from the code, not from assumptions: list every service the site uses (hosting and its logs, database, analytics, fonts, embeds, forms, email) and every piece of personal data it collects. Don't claim anything the site doesn't do, or any certification or audit beyond the one you run.
+
+1. **Cookie consent first** (if the site uses any cookies or trackers that aren't strictly necessary):
+   - Nothing non-essential loads before the visitor chooses. For Google tags, use Consent Mode v2 with every type denied by default, and load the tag only after consent.
+   - "Accept all" and "Reject all" are equally prominent. "Customize" offers per-category toggles with nothing pre-ticked. No cookie wall.
+   - Store the choice for a limited time (for example 6 months). A "Cookie settings" link in the footer reopens the banner. Withdrawing consent deletes the cookies that were set.
+   - Self-host third-party fonts so that a page view doesn't send visitor IPs elsewhere.
+   - Verify in a real browser that no tracking request and no tracking cookie appears before consent or after "Reject all", and that tracking works after "Accept all".
+2. **Privacy policy:**
+   - who the controller is and how to contact them;
+   - what is collected, why, and the legal basis for each purpose;
+   - processors and where data is stored, and international transfers;
+   - retention periods;
+   - visitors' rights, including how to complain to the relevant authority;
+   - how to make a request.
+   Include a cookies section listing every cookie and storage key: name, provider, purpose, duration and category. Build that list from a real browser session after "Accept all", not from memory.
+3. **Make retention true:** for each kind of stored data, pick a retention period and enforce it with a scheduled job, protected by a secret kept in an environment variable. Give the job the least database privilege it needs.
+4. **Form notices:** under each form that collects personal data, add a short note on what the data is used for, with a link to the privacy policy. Add a consent checkbox only where the legal basis is consent.
+5. **Terms of use:**
+   - acceptable use and intellectual property;
+   - terms for anything visitors can book or buy;
+   - disclaimers and limitation of liability;
+   - governing law and courts;
+   - how changes are announced.
+6. **Accessibility: fix first, then write the statement.** Target WCAG 2.2 AA unless local law names a different standard.
+   - **Automated:** audit every page with axe-core at desktop and 320 px widths, and with dialogs and error states open.
+   - **Keyboard and focus:** test keyboard-only use of every menu, control and form; focus must always be visible and never hidden behind sticky bars or banners.
+   - **By hand:** color contrast, labels and error messages tied to their fields, 200% zoom, and `prefers-reduced-motion`.
+   - **Moving content:** anything on screen that moves, scrolls or changes by itself for more than 5 seconds (carousels, tickers, animations) needs a visible pause control.
+   - **Skip link:** add a "Skip to content" link.
+   - **Statement:** fix what you find, then publish one with the standard, conformance status, the date and method of the audit, known limitations, and a contact with a response commitment.
+
+Every legal page uses the site's own header and footers, has its own title, meta description and canonical URL, and is in the sitemap. Link the pages, and "Cookie settings", in the footer. Nothing else on the site may change: re-run the earlier checks (design, forms, SEO files, security headers) on the live site afterwards.
 
 ## What if I don't have a GitHub, Vercel or GA4 account?
 

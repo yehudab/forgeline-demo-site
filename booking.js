@@ -107,7 +107,15 @@
       });
       dayList.appendChild(b);
     }
-    dayList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // Bring the selected day into view inside the day strip only. scrollIntoView
+    // would also scroll the page, jumping a first visit down to this section.
+    const sel = dayList.querySelector('[aria-pressed="true"]');
+    if (sel) {
+      const list = dayList.getBoundingClientRect();
+      const btn = sel.getBoundingClientRect();
+      if (btn.left < list.left) dayList.scrollLeft += btn.left - list.left;
+      else if (btn.right > list.right) dayList.scrollLeft += btn.right - list.right;
+    }
   }
 
   function renderSlots() {
