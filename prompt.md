@@ -139,6 +139,7 @@ Write from the code, not from assumptions: list every service the site uses (hos
    - **Keyboard and focus:** test keyboard-only use of every menu, control and form; focus must always be visible and never hidden behind sticky bars or banners.
    - **By hand:** color contrast, labels and error messages tied to their fields, 200% zoom, and `prefers-reduced-motion`.
    - **Screen reader:** ask me to test the live site with a screen reader: NVDA, JAWS or VoiceOver on a desktop, or VoiceOver or TalkBack on a mobile phone. Tell me what to try: the menu, every interactive component, each form with its error messages, and the cookie banner. Fix what I report, and name the screen readers tested in the statement.
+   - **Decorative content drawn with text or HTML** (a code sample, an ASCII diagram, a mock screen): ask me whether screen readers should skip it or announce it as one image with a short description. Don't decide this yourself.
    - **Moving content:** anything on screen that moves, scrolls or changes by itself for more than 5 seconds (carousels, tickers, animations) needs a visible pause control.
    - **Skip link:** add a "Skip to content" link.
    - **Statement:** fix what you find, then publish one with the standard, conformance status, the date and method of the audit, known limitations, and a contact with a response commitment.

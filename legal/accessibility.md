@@ -27,7 +27,7 @@ We ran our own audit on **5 December 2026** on every page: the home page, the pr
   - **Booking:** day and time pickers, form fields and submission.
   - **Cookie banner:** "Accept all", "Reject all", "Customize" and "Cookie settings".
   - **Focus:** that it is always visible and never hidden behind the sticky header, footer or cookie banner.
-- **Screen reader:** we checked the site with VoiceOver on macOS.
+- **Screen reader:** we checked the site with VoiceOver on macOS. The check found that the code illustration at the top of the home page was skipped. It is now announced as one image with a short description, rather than read line by line.
 - **By hand:**
   - color contrast of text and focus indicators;
   - that form labels and error messages are tied to their fields;
@@ -47,6 +47,7 @@ We ran our own audit on **5 December 2026** on every page: the home page, the pr
 - **Carousel dots:** they now have a touch target of at least 24 by 24 pixels.
 - **Landmarks:** we fixed page landmarks and the names of scrollable tables.
 - **Reflow:** removed sideways scrolling at 320 pixels.
+- **Code illustration:** the code sample at the top of the home page is announced as one image with a short description.
 - **Obscured focus:** focused elements are scrolled clear of the sticky footer and the open cookie banner.
 
 ## Known limitations {#limitations}
