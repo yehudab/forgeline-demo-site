@@ -48,11 +48,13 @@ const legalTpl = await readFile(join(root, 'pages/legal.html'), 'utf8');
 for (const p of LEGAL) {
   let html = render(await readFile(join(root, 'legal', `${p.slug}.md`), 'utf8'));
   // Wide tables scroll inside a keyboard-focusable region at narrow widths.
-  // Each region is named after the heading above it, so the names are unique.
-  let heading = p.slug;
-  html = html.replace(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>|<table>/g, (m, text) => {
-    if (text !== undefined) { heading = text.replace(/<[^>]+>/g, ''); return m; }
-    return `<div class="table-wrap" role="region" aria-label="Table: ${escAttr(heading)}" tabindex="0"><table>`;
+  // Each region is labelled by the heading above it (aria-labelledby), so the
+  // names are unique and no heading text has to be parsed out of the HTML.
+  let headingId = null;
+  html = html.replace(/<h[1-3] id="([\w-]+)"[^>]*>|<table>/g, (m, id) => {
+    if (id !== undefined) { headingId = id; return m; }
+    if (!headingId) throw new Error(`${p.slug}: a table needs a heading above it`);
+    return `<div class="table-wrap" role="region" aria-labelledby="${headingId}" tabindex="0"><table>`;
   }).replace(/<\/table>/g, '</table></div>');
   const page = legalTpl
     .replace(/\{\{title\}\}/g, () => escAttr(p.title))
